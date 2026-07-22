@@ -160,11 +160,3 @@ The interactive report (`Pizza_Sales_Report.pbix`) includes:
 3. Load `pizza_sales.csv` into your SQL environment of choice to run the queries in `PIZZA_SALES_SQL_QUERIES.pdf`.
 4. Review `Pizza_Sales_REPorT.pdf` for the full written analysis and insights.
 
-## 👤 Author
-
-**[Your Name]**
-📧 your.email@example.com · 🔗 [LinkedIn](#) · 🔗 [Portfolio](#)
-
----
-
-⭐ If you found this project useful, consider giving it a star!
