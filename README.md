@@ -68,9 +68,9 @@ The dataset (`pizza_sales.csv`) contains **48,620 rows** and **12 columns** of o
 
 1. **Data Collection** — Sourced raw order-level pizza sales data for the year 2015.
 2. **Data Cleaning & Preparation** — Checked data types, handled duplicates/nulls, and standardized date/time fields.
-3. **SQL Analysis** — Wrote queries to calculate KPIs and uncover trends (see [`PIZZA_SALES_SQL_QUERIES.pdf`](./PIZZA_SALES_SQL_QUERIES.pdf)).
+3. **SQL Analysis** — Wrote queries to calculate KPIs and uncover trends (see [`sql/pizza_sales_queries.sql`](sql/pizza_sales_queries.sql), or the original [PDF](PIZZA%20SALES%20SQL%20QUERIES.pdf)).
 4. **Dashboard Design** — Built KPI cards, trend charts, and category/size breakdowns in Power BI using DAX measures.
-5. **Insights & Reporting** — Summarized findings into a final report (see [`Pizza_Sales_REPorT.pdf`](./Pizza_Sales_REPorT.pdf)).
+5. **Insights & Reporting** — Summarized findings into a final report (see [`Pizza Sales REPorT.pdf`](Pizza%20Sales%20REPorT.pdf)).
 
 ## 📊 Key Metrics (KPIs)
 
@@ -96,7 +96,7 @@ order month = UPPER(LEFT(pizza_sales[Month Name], 3))
 
 ## 🧮 SQL Analysis
 
-Sample queries from [`PIZZA_SALES_SQL_QUERIES.pdf`](./PIZZA_SALES_SQL_QUERIES.pdf):
+Sample queries. All of them, ready to run in DuckDB, are in [`sql/pizza_sales_queries.sql`](sql/pizza_sales_queries.sql):
 
 ```sql
 -- Total Revenue
@@ -120,33 +120,39 @@ GROUP BY pizza_name
 ORDER BY Total_Revenue DESC;
 ```
 
-Additional queries cover daily/monthly order trends, sales split by pizza size, and top/bottom 5 pizzas by revenue, quantity, and order count. The full list — including filterable versions using `WHERE pizza_category = '...'` — is in the SQL PDF.
+Additional queries cover daily/monthly order trends, sales split by pizza size, and top/bottom 5 pizzas by revenue, quantity, and order count. The full list, including filtered versions using `WHERE pizza_category = '...'`, is in the SQL file.
 
 ## 📈 Power BI Dashboard
 
-The interactive report (`Pizza_Sales_Report.pbix`) includes:
+![Dashboard page 1](PIZZA%20sales%20Dashboard/1.png)
+![Dashboard page 2](PIZZA%20sales%20Dashboard/2.png)
+
+The interactive report (`Pizza Sales Report.pbix`) includes:
 
 - KPI cards for revenue, orders, pizzas sold, and average order value
 - Daily and monthly order trend charts
 - Revenue breakdown by pizza category and size
 - Top 5 / Bottom 5 pizzas by revenue, quantity, and orders
 
-> Open `Pizza_Sales_Report.pbix` in Power BI Desktop to explore the dashboard interactively.
+> Open `Pizza Sales Report.pbix` in Power BI Desktop to explore the dashboard interactively.
 
 ## 💡 Key Insights
 
 - **Classic** and **Supreme** categories generate the highest revenue share, while **Large** pizzas are the top-selling size.
 - **The Thai Chicken Pizza**, **The Barbecue Chicken Pizza**, and **The California Chicken Pizza** are the top 3 revenue-generating pizzas.
-- Order volume peaks on **Fridays and Saturdays**, indicating weekend demand spikes.
-- **Chicken-category** pizzas, while fewer in variety, punch above their weight in average revenue per pizza.
+- **Friday** is the busiest day (3,538 orders), followed by Thursday and Saturday. Sunday is the quietest (2,624).
+- Orders peak at **lunch (12-1 pm)** and again in the **early evening (5-6 pm)**.
+- **Chicken** pizzas have the fewest varieties (6) but the highest average price per pizza ($17.73, vs $14.78 for Classic).
 
 ## 📁 Repository Structure
 
 ```
 ├── pizza_sales.csv                  # Raw transactional dataset
-├── PIZZA_SALES_SQL_QUERIES.pdf      # SQL queries used for KPI & trend analysis
-├── Pizza_Sales_REPorT.pdf           # Final written analysis report
-├── Pizza_Sales_Report.pbix          # Power BI dashboard file
+├── sql/pizza_sales_queries.sql      # All queries, runnable in DuckDB
+├── PIZZA SALES SQL QUERIES.pdf      # Original T-SQL queries
+├── Pizza Sales REPorT.pdf           # Final written analysis report
+├── Pizza Sales Report.pbix          # Power BI dashboard file
+├── PIZZA sales Dashboard/           # Dashboard screenshots
 └── README.md                        # Project documentation
 ```
 
@@ -154,9 +160,9 @@ The interactive report (`Pizza_Sales_Report.pbix`) includes:
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/<your-username>/pizza-sales-analysis.git
+   git clone https://github.com/piku020505/PIZZA-Sales.git
    ```
-2. Open `Pizza_Sales_Report.pbix` in **Power BI Desktop** to view the dashboard.
-3. Load `pizza_sales.csv` into your SQL environment of choice to run the queries in `PIZZA_SALES_SQL_QUERIES.pdf`.
-4. Review `Pizza_Sales_REPorT.pdf` for the full written analysis and insights.
+2. Open `Pizza Sales Report.pbix` in **Power BI Desktop** to view the dashboard.
+3. Run the queries in DuckDB: `duckdb -c "CREATE TABLE pizza_sales AS SELECT * FROM read_csv_auto('pizza_sales.csv', dateformat='%d-%m-%Y')"`, then the statements in `sql/pizza_sales_queries.sql`.
+4. Review `Pizza Sales REPorT.pdf` for the full written analysis and insights.
 
