@@ -1,5 +1,7 @@
 # 🍕 Pizza Sales Analysis
 
+**Live dashboard:** [piku020505.github.io/PIZZA-Sales](https://piku020505.github.io/PIZZA-Sales/) is a filterable web version of the Power BI report, built from `pizza_sales.csv`.
+
 An end-to-end data analysis project that explores a year of pizza sales transactions using **SQL** for data querying and **Power BI** for interactive dashboarding. The project uncovers revenue trends, customer ordering behavior, and top/bottom performing products to support data-driven decisions for the business.
 
 ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?style=flat&logo=powerbi&logoColor=black)
