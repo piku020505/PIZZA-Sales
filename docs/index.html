@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pizza Sales 2015: interactive dashboard</title>
+<meta name="description" content="A year of pizza orders (21,350 orders, 48,620 line items) as a filterable dashboard: revenue, busiest hours and days, best and worst sellers.">
+<meta name="author" content="Pravin Kumar Mahato">
+<style>
+  :root{--bg:#fff8f1;--card:#ffffff;--ink:#2a1a14;--mute:#80695c;--line:#f0e1d3;--tom:#d6452d;--tom2:#f19a73;--basil:#3b7d4f;--cheese:#f2b631}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .top{background:var(--tom);color:#fff;padding:22px 0 60px}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+  .top h1{margin:0;font-size:28px;letter-spacing:-.01em}
+  .top p{margin:6px 0 0;opacity:.9;max-width:760px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .filters select{background:#fff;color:var(--ink);border:0;border-radius:8px;padding:8px 10px;font:inherit;min-width:150px}
+  .filters button{background:transparent;border:1px solid #fff9;color:#fff;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-42px}
+  @media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 6px 18px #d6452d14;border:1px solid var(--line)}
+  .kpi small{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .kpi b{display:block;font-size:26px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h2{font-size:14px;margin:0 0 10px;color:var(--ink)}
+  .card h2 span{color:var(--mute);font-weight:400}
+  .c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+  @media (max-width:900px){.c8,.c4,.c6{grid-column:span 12}}
+  canvas{width:100%;height:auto;display:block}
+  .rank{width:100%;border-collapse:collapse}
+  .rank td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+  .rank td:first-child{width:46%;padding-right:8px}
+  .rank .bar{height:14px;border-radius:3px;background:var(--tom2)}
+  .rank.low .bar{background:#cdbfb5}
+  .rank td:last-child{text-align:right;width:84px;font-variant-numeric:tabular-nums;font-weight:600}
+  .tabs{display:flex;gap:6px;margin:-2px 0 10px}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--mute)}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .insights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:900px){.insights{grid-template-columns:1fr}}
+  .ins{border-left:4px solid var(--tom);padding:4px 0 4px 12px}
+  .ins b{display:block}
+  .foot{color:var(--mute);font-size:13px;margin:26px 0 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  a{color:var(--tom)}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:6px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <h1>Pizza Sales 2015</h1>
+  <p>A year of orders from one pizza restaurant, rebuilt from the raw CSV as a live dashboard. The repo has the same analysis as SQL queries and a Power BI report. Filters apply to everything below.</p>
+  <div class="filters">
+    <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="fSize" aria-label="Size"><option value="">All sizes</option></select>
+    <select id="fMonth" aria-label="Month"><option value="">All months</option></select>
+    <button id="reset">Reset</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><small>Revenue</small><b id="kRev">–</b></div>
+    <div class="kpi"><small>Orders</small><b id="kOrd">–</b></div>
+    <div class="kpi"><small>Pizzas sold</small><b id="kQty">–</b></div>
+    <div class="kpi"><small>Avg order value</small><b id="kAov">–</b></div>
+    <div class="kpi"><small>Pizzas per order</small><b id="kPpo">–</b></div>
+  </div>
+
+  <div class="grid">
+    <div class="card c8"><h2>Daily revenue <span>· 7-day average over daily bars</span></h2><canvas id="cDaily" width="1500" height="430"></canvas></div>
+    <div class="card c4"><h2>Orders by day of week</h2><canvas id="cDow" width="700" height="430"></canvas></div>
+    <div class="card c8"><h2>When orders come in <span>· orders by weekday and hour</span></h2><canvas id="cHeat" width="1500" height="430"></canvas></div>
+    <div class="card c4"><h2>Revenue share</h2><canvas id="cShare" width="700" height="430"></canvas><div class="legend" id="lgShare"></div></div>
+    <div class="card c6"><h2>Best sellers</h2><div class="tabs" data-for="top"></div><table class="rank" id="tTop"></table></div>
+    <div class="card c6"><h2>Worst sellers</h2><div class="tabs" data-for="bot"></div><table class="rank low" id="tBot"></table></div>
+    <div class="card c12"><h2>What stands out</h2><div class="insights" id="ins"></div></div>
+  </div>
+
+  <div class="foot"><span>Built by Pravin Kumar Mahato. Data: <code>pizza_sales.csv</code> in the repo (a public sample dataset).</span><a href="https://github.com/piku020505/PIZZA-Sales">SQL queries and Power BI report on GitHub</a></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var D, V, N, metric={top:'rev',bot:'rev'};
+var MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var CATC={Classic:'#d6452d',Supreme:'#f2b631',Veggie:'#3b7d4f',Chicken:'#f19a73'};
+function dateOf(d){ return new Date(Date.UTC(2015,0,1+d)); }
+function money(v){ return '$'+(v>=1000? (v/1000).toFixed(v>=100000?0:1)+'K' : v.toFixed(2)); }
+function num(v){ return Math.round(v).toLocaleString('en-US'); }
+
+function filtered(){
+  var c=$('fCat').value, s=$('fSize').value, m=$('fMonth').value, idx=[];
+  for(var i=0;i<N;i++){ var v=V[D.p[i]]; if(c&&v[2]!==c) continue; if(s&&v[1]!==s) continue; if(m!==''&&dateOf(D.d[i]).getUTCMonth()!==+m) continue; idx.push(i); }
+  return idx;
+}
+function render(){
+  var idx=filtered(), rev=0, qty=0, orders={}, daily=new Float64Array(365), dowO=[0,0,0,0,0,0,0], heat=[], byP={}, share={};
+  for(var r=0;r<7;r++){ heat.push(new Array(24).fill(0)); }
+  var seenOD={};
+  idx.forEach(function(i){
+    var v=V[D.p[i]], line=v[3]*D.q[i], d=D.d[i]; rev+=line; qty+=D.q[i]; daily[d]+=line; share[v[2]]=(share[v[2]]||0)+line;
+    if(!orders[D.o[i]]){ orders[D.o[i]]=1; var w=(dateOf(d).getUTCDay()+6)%7; dowO[w]++; heat[w][D.h[i]]++; }
+    var nm=v[0]; var b=byP[nm]||(byP[nm]={rev:0,qty:0,ord:{}}); b.rev+=line; b.qty+=D.q[i]; b.ord[D.o[i]]=1;
+  });
+  var nOrd=Object.keys(orders).length;
+  $('kRev').textContent='$'+num(rev); $('kOrd').textContent=num(nOrd); $('kQty').textContent=num(qty);
+  $('kAov').textContent=nOrd?'$'+(rev/nOrd).toFixed(2):'–'; $('kPpo').textContent=nOrd?(qty/nOrd).toFixed(2):'–';
+  drawDaily(daily); drawDow(dowO); drawHeat(heat); drawShare(share);
+  Object.keys(byP).forEach(function(k){ byP[k].ordN=Object.keys(byP[k].ord).length; });
+  ranks(byP); insights(byP,dowO,heat,daily,rev,nOrd);
+}
+function axis(ctx,W,H,L,B,max,fmt,steps){ ctx.font='20px ui-sans-serif,system-ui'; ctx.fillStyle='#80695c'; ctx.strokeStyle='#f0e1d3'; ctx.lineWidth=1;
+  for(var i=0;i<=steps;i++){ var v=max*i/steps, y=H-B-(H-B-10)*i/steps; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W,y); ctx.stroke(); ctx.fillText(fmt(v),4,y+6); } }
+function nice(m){ if(m<=0) return 1; var p=Math.pow(10,Math.floor(Math.log10(m))), f=m/p; return (f<=1?1:f<=2?2:f<=5?5:10)*p; }
+function drawDaily(daily){
+  var c=$('cDaily'), x=c.getContext('2d'), W=c.width, H=c.height, L=80, B=40; x.clearRect(0,0,W,H);
+  var mx=nice(Math.max.apply(null,daily)); axis(x,W,H,L,B,mx,function(v){return '$'+Math.round(v/100)/10+'K';},4);
+  var bw=(W-L)/365;
+  for(var d=0;d<365;d++){ var h=daily[d]/mx*(H-B-10); x.fillStyle='#f6cdbb'; x.fillRect(L+d*bw,H-B-h,Math.max(bw-0.5,1),h); }
+  x.strokeStyle='#d6452d'; x.lineWidth=3; x.beginPath(); var started=false;
+  for(var d2=0;d2<365;d2++){ var s=0,n=0; for(var k=Math.max(0,d2-6);k<=d2;k++){ s+=daily[k]; n++; } var y=H-B-(s/n)/mx*(H-B-10); if(!started){x.moveTo(L+d2*bw,y);started=true;} else x.lineTo(L+d2*bw,y); } x.stroke();
+  x.fillStyle='#80695c'; for(var m=0;m<12;m++){ var dd=Math.round((Date.UTC(2015,m,1)-Date.UTC(2015,0,1))/864e5); x.fillText(MONTHS[m],L+dd*bw+4,H-10); }
+}
+function drawDow(v){
+  var c=$('cDow'), x=c.getContext('2d'), W=c.width, H=c.height, L=70, B=40; x.clearRect(0,0,W,H);
+  var mx=nice(Math.max.apply(null,v)); axis(x,W,H,L,B,mx,function(t){return num(t);},4);
+  var top=v.indexOf(Math.max.apply(null,v)), bw=(W-L)/7;
+  v.forEach(function(n,i){ var h=n/mx*(H-B-10); x.fillStyle=i===top?'#d6452d':'#f19a73'; x.fillRect(L+i*bw+10,H-B-h,bw-20,h); x.fillStyle='#80695c'; x.textAlign='center'; x.fillText(DOW[i],L+i*bw+bw/2,H-10); x.textAlign='left'; });
+}
+function drawHeat(heat){
+  var c=$('cHeat'), x=c.getContext('2d'), W=c.width, H=c.height, L=70, T=10, B=40; x.clearRect(0,0,W,H);
+  var hrs=[]; for(var h=9;h<=23;h++) hrs.push(h);
+  var mx=0; heat.forEach(function(r){ hrs.forEach(function(h){ mx=Math.max(mx,r[h]); }); });
+  var cw=(W-L)/hrs.length, ch=(H-T-B)/7;
+  for(var d=0;d<7;d++){ x.fillStyle='#80695c'; x.font='20px ui-sans-serif,system-ui'; x.fillText(DOW[d],8,T+d*ch+ch/2+7);
+    hrs.forEach(function(h,j){ var t=mx?heat[d][h]/mx:0; var col=[255-Math.round(41*t),248-Math.round(179*t),241-Math.round(196*t)]; x.fillStyle='rgb('+col+')'; x.fillRect(L+j*cw+1,T+d*ch+1,cw-2,ch-2);
+      if(heat[d][h]>0 && cw>60){ x.fillStyle=t>0.55?'#fff':'#80695c'; x.textAlign='center'; x.font='17px ui-sans-serif,system-ui'; x.fillText(heat[d][h],L+j*cw+cw/2,T+d*ch+ch/2+6); x.textAlign='left'; } }); }
+  x.fillStyle='#80695c'; x.font='20px ui-sans-serif,system-ui'; x.textAlign='center'; hrs.forEach(function(h,j){ x.fillText(h+':00',L+j*cw+cw/2,H-12); }); x.textAlign='left';
+}
+function drawShare(share){
+  var c=$('cShare'), x=c.getContext('2d'), W=c.width, H=c.height, cx=W/2, cy=H/2, R=Math.min(W,H)/2-14, tot=0; x.clearRect(0,0,W,H);
+  var ks=Object.keys(share).sort(function(a,b){return share[b]-share[a];}); ks.forEach(function(k){tot+=share[k];});
+  var a=-Math.PI/2; ks.forEach(function(k){ var s=share[k]/tot*Math.PI*2; x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,R,a,a+s); x.closePath(); x.fillStyle=CATC[k]; x.fill(); x.strokeStyle='#fff'; x.lineWidth=4; x.stroke(); a+=s; });
+  x.beginPath(); x.arc(cx,cy,R*0.58,0,7); x.fillStyle='#fff'; x.fill(); x.fillStyle='#2a1a14'; x.textAlign='center'; x.font='700 34px ui-sans-serif,system-ui'; x.fillText(money(tot),cx,cy+8); x.font='18px ui-sans-serif,system-ui'; x.fillStyle='#80695c'; x.fillText('revenue',cx,cy+34); x.textAlign='left';
+  $('lgShare').innerHTML=ks.map(function(k){ return '<span><i style="background:'+CATC[k]+'"></i>'+k+' '+(share[k]/tot*100).toFixed(1)+'%</span>'; }).join('');
+}
+var MET={rev:['Revenue',function(b){return b.rev;},function(v){return '$'+num(v);}],qty:['Pizzas',function(b){return b.qty;},num],ord:['Orders',function(b){return b.ordN;},num]};
+function tabs(){ Array.prototype.forEach.call(document.querySelectorAll('.tabs'),function(t){ var f=t.dataset.for; t.innerHTML=Object.keys(MET).map(function(k){ return '<button data-k="'+k+'" class="'+(metric[f]===k?'on':'')+'">'+MET[k][0]+'</button>'; }).join(''); Array.prototype.forEach.call(t.querySelectorAll('button'),function(b){ b.onclick=function(){ metric[f]=b.dataset.k; tabs(); render(); }; }); }); }
+function ranks(byP){
+  var names=Object.keys(byP);
+  ['top','bot'].forEach(function(f){ var m=MET[metric[f]], s=names.slice().sort(function(a,b){ return m[1](byP[b])-m[1](byP[a]); }); if(f==='bot') s=s.reverse(); s=s.slice(0,5);
+    var mx=Math.max.apply(null,names.map(function(n){return m[1](byP[n]);}));
+    $(f==='top'?'tTop':'tBot').innerHTML=s.map(function(n){ var v=m[1](byP[n]); return '<tr><td>'+n.replace(/^The /,'').replace(/ Pizza$/,'')+'</td><td><div class="bar" style="width:'+(v/mx*100)+'%"></div></td><td>'+m[2](v)+'</td></tr>'; }).join(''); });
+}
+function insights(byP,dow,heat,daily,rev,nOrd){
+  var bestD=dow.indexOf(Math.max.apply(null,dow)), worstD=dow.indexOf(Math.min.apply(null,dow));
+  var hours=new Array(24).fill(0); heat.forEach(function(r){ r.forEach(function(v,h){ hours[h]+=v; }); });
+  var lunch=hours[12]+hours[13], tot=hours.reduce(function(a,b){return a+b;},0);
+  var mon=new Array(12).fill(0); for(var d=0;d<365;d++) mon[dateOf(d).getUTCMonth()]+=daily[d];
+  var active=mon.map(function(v,i){return [v,i];}).filter(function(a){return a[0]>0;}).sort(function(a,b){return b[0]-a[0];});
+  var names=Object.keys(byP).sort(function(a,b){return byP[b].rev-byP[a].rev;});
+  var top=names[0], low=names[names.length-1];
+  $('ins').innerHTML=
+    '<div class="ins"><b>'+DOW[bestD]+' is the busiest day</b>'+num(dow[bestD])+' orders vs '+num(dow[worstD])+' on '+DOW[worstD]+' ('+(dow[worstD]?Math.round((dow[bestD]/dow[worstD]-1)*100):0)+'% more).</div>'+
+    '<div class="ins"><b>Lunch is the peak</b>'+(tot?Math.round(lunch/tot*100):0)+'% of orders land between 12:00 and 14:00, with a smaller second wave from 17:00 to 19:00. Prep and staffing should be built around those two windows.</div>'+
+    (active.length>1?'<div class="ins"><b>'+MONTHS[active[0][1]]+' is the strongest month</b>'+money(active[0][0])+' vs '+money(active[active.length-1][0])+' in '+MONTHS[active[active.length-1][1]]+'.</div>':'<div class="ins"><b>One month selected</b>Clear the month filter to compare months.</div>')+
+    '<div class="ins"><b>Top earner: '+top.replace(/^The /,'')+'</b>'+'$'+num(byP[top].rev)+' in revenue, '+(byP[top].rev/rev*100).toFixed(1)+'% of the total in this view.</div>'+
+    '<div class="ins"><b>Weakest: '+low.replace(/^The /,'')+'</b>'+'$'+num(byP[low].rev)+'. A candidate to cut or rework, after checking it isn\'t a niche favourite.</div>'+
+    '<div class="ins"><b>Orders are small</b>'+(nOrd?(Object.keys(byP).reduce(function(a,k){return a+byP[k].qty;},0)/nOrd).toFixed(2):'–')+' pizzas per order on average, so bundles and combo deals have room to lift order value.</div>';
+}
+
+fetch('sales.json').then(function(r){return r.json();}).then(function(data){
+  D=data; V=data.variants; N=D.d.length;
+  var cats=[], sizes=[]; V.forEach(function(v){ if(cats.indexOf(v[2])<0) cats.push(v[2]); if(sizes.indexOf(v[1])<0) sizes.push(v[1]); });
+  var so=['S','M','L','XL','XXL']; sizes.sort(function(a,b){return so.indexOf(a)-so.indexOf(b);});
+  $('fCat').insertAdjacentHTML('beforeend',cats.sort().map(function(c){return '<option>'+c+'</option>';}).join(''));
+  $('fSize').insertAdjacentHTML('beforeend',sizes.map(function(c){return '<option value="'+c+'">Size '+c+'</option>';}).join(''));
+  $('fMonth').insertAdjacentHTML('beforeend',MONTHS.map(function(m,i){return '<option value="'+i+'">'+m+'</option>';}).join(''));
+  ['fCat','fSize','fMonth'].forEach(function(id){ $(id).onchange=render; });
+  $('reset').onclick=function(){ $('fCat').value=''; $('fSize').value=''; $('fMonth').value=''; render(); };
+  tabs(); render();
+});
+})();
+</script>
+</body>
+</html>
