@@ -86,6 +86,7 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { realism } from './vendor/realism.js';
 const H=window.PZ,$=s=>document.querySelector(s),fmt=n=>Math.round(n).toLocaleString('en-US');
 const CAT=[['Classic','#d6452d'],['Supreme','#7a3b2e'],['Chicken','#f2b631'],['Veggie','#3b7d4f']];
 $('#pz-rev').textContent='$'+fmt(H.total);$('#pz-ord').textContent=fmt(H.orders);$('#pz-qty').textContent=fmt(H.qty);
@@ -96,7 +97,7 @@ let R;try{R=new THREE.WebGLRenderer({canvas:$('#pz-c'),antialias:true,alpha:true
 if(R){
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=THREE.ACESFilmicToneMapping;
 const scene=new THREE.Scene();const cam=new THREE.PerspectiveCamera(36,1,.1,100);
-scene.add(new THREE.HemisphereLight('#fff6e8','#c89a6a',1.5));const key=new THREE.DirectionalLight('#fff',2.2);key.position.set(4,9,6);scene.add(key);
+scene.add(new THREE.HemisphereLight('#fff6e8','#c89a6a',1.5));const key=new THREE.DirectionalLight('#fff',2.2);key.position.set(4,9,6);scene.add(key);realism(R,scene,key,{shadowSize:10,env:.5,desat:.1});
 const W=new THREE.Group();scene.add(W);
 // board
 const board=new THREE.Mesh(new THREE.CylinderGeometry(4.4,4.5,.22,64),new THREE.MeshStandardMaterial({color:'#c98b4f',roughness:.8}));board.position.y=-.2;W.add(board);
@@ -139,6 +140,7 @@ R.setAnimationLoop(frame);setInterval(()=>{if(performance.now()-last>200)frame()
 </script>
 
 <!--/HERO3D-->
+
 
 
 
