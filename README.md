@@ -1,6 +1,8 @@
 # 🍕 Pizza Sales Analysis
 
-**Live dashboard:** [piku020505.github.io/PIZZA-Sales](https://piku020505.github.io/PIZZA-Sales/) opens with a view of the year (revenue sliced by category, pizzas stacked by hour), followed by a filterable web version of the Power BI report built from `pizza_sales.csv`.
+[![PIZZA, with a pepperoni slice as the last A](images/cover-2027.jpg)](https://piku020505.github.io/PIZZA-Sales/)
+
+**Live dashboard:** [piku020505.github.io/PIZZA-Sales](https://piku020505.github.io/PIZZA-Sales/) shows which hours sell the most pizza on each day of the week. The full dashboard built from `pizza_sales.csv` is at [/previous.html](https://piku020505.github.io/PIZZA-Sales/previous.html).
 
 An end-to-end data analysis project that explores a year of pizza sales transactions using **SQL** for data querying and **Power BI** for interactive dashboarding. The project uncovers revenue trends, customer ordering behavior, and top/bottom performing products to support data-driven decisions for the business.
 

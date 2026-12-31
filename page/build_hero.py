@@ -1,4 +1,4 @@
-"""Insert the header scene (page/hero.html) at the top of docs/index.html, with numbers from docs/sales.json."""
+"""Insert the header scene (page/hero.html) at the top of docs/previous.html, with numbers from docs/sales.json."""
 import collections
 import json
 import re
@@ -28,7 +28,7 @@ def main():
         "bottom": pizza.most_common()[-1],
     }
     block = (ROOT / "page/hero.html").read_text().replace("__HERO__", json.dumps(data))
-    idx = ROOT / "docs/index.html"
+    idx = ROOT / "docs/previous.html"
     s = re.sub(r"\n?<!--HEADER-->.*?<!--/HEADER-->\n?", "\n", idx.read_text(), flags=re.S)
     j = s.index(">", s.index("<body")) + 1
     idx.write_text(s[:j] + "\n<!--HEADER-->\n" + block + "\n<!--/HEADER-->\n" + s[j:])
